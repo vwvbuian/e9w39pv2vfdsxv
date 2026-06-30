@@ -1,0 +1,40 @@
+{
+    "FILE_NAME": "./diabetic_30c.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_data.csv",
+    "SPLIT": ",",
+    "HAS_HEAD": "FALSE",
+    "BRACKET": "\"",
+
+
+    "CONF": "99",
+    "SAFTEY_NET": "99",
+    
+    
+    "SOTA_OUTFILE_PATH":"./tmp_.txt",
+    "HYPERAFD_OUTFILE_PATH":"./diabetic_30c_hyperafd.json",
+
+    "THRESHOLD": 0.01,
+    "_COMMENTS": {
+        "CONF":"only support [90,95,99,999], means 0.9,0.95,0.99,0.999",
+        "SAFTEY_NET": "only support [90,95,99,999], means 0.9,0.95,0.99,0.999",
+        "FILE_NAME": "data file path",
+        "NULL_EQ_NULL": "if null equal null",
+        "WHICH_IS_NULL": "which string is null",
+        "ENCODE_FILE_PATH": "encoded a pure number csv file(no null in it), which can generate same results as origin file. encode file output path",
+        "SPLIT": "which char is spliter",
+        "BRACKET": "which char is bracket",
+        "HAS_HEAD": "if has header in file",
+        "THRESHOLD": "error threshold, alpha",
+
+        "SOTA_OUTFILE_PATH": "sota output result, used in calculate accuracy",
+        "HYPERAFD_OUTFILE_PATH":"json output result, used in calculate accuracy"
+    }
+}
