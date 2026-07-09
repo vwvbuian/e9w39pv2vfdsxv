@@ -168,7 +168,7 @@ namespace Fd {
 				}
 				if (cur_plis.scopes_.back().second == 0) {
 					if (cur_plis.origin_vec_.size() - cur_plis.scopes_.back().first <= 1) {
-						cur_plis.origin_vec_.pop_back();
+						if(!cur_plis.origin_vec_.empty())cur_plis.origin_vec_.pop_back();
 						cur_plis.scopes_.pop_back();
 					}
 					else {
@@ -176,7 +176,7 @@ namespace Fd {
 						cur_plis.max_cnt_ = std::max(cur_plis.max_cnt_, cur_plis.scopes_.back().second - cur_plis.scopes_.back().first);
 					}
 				}
-				if (cur_plis.scopes_.empty()) {//至少装一个
+				if (cur_plis.scopes_.empty()) {//脰脕脡脵脳掳脪禄赂枚
 					cur_plis.scopes_.push_back({0,0});
 				}
 			}
