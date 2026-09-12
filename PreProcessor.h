@@ -8,6 +8,7 @@
 #include <fstream>
 #include <random>
 #include <cassert>
+#include <cstring>
 namespace Fd {
 	using namespace FdCommon;
 	class PreProcessor :virtual public ProcessorAbstract {
@@ -23,8 +24,18 @@ namespace Fd {
 			const uint32_t& get_rec(uint32_t rec_idx, uint32_t attri_idx) {
 				return encode_recs[rec_idx * pad_attri_size + attri_idx];
 			}
-			void set_rec(uint32_t rec_idx, uint32_t attri_idx,uint32_t val) {
+			void set_rec(uint32_t rec_idx, uint32_t attri_idx, uint32_t val) {
 				encode_recs[rec_idx * pad_attri_size + attri_idx] = val;
+			}
+			friend std::ofstream& operator<<(std::ofstream& os, const PreProcessrel& p) {
+				for (uint32_t i = 0; i < p.rec_size; i++) {
+					for (uint32_t j = 0; j < p.attri_size; ++j) {
+						os << p.encode_recs[i * p.pad_attri_size + j];
+						if (j != p.attri_size - 1) { os << ','; }
+					}
+					os << '\n';
+				}
+				return os;
 			}
 		};
 	private:
@@ -50,16 +61,17 @@ namespace Fd {
 			}
 			return true;
 		}
-		bool is_null(std::string& word) {
+		bool is_null(const char* word) {
 			auto& kk = context_->plugin_->null_str;
-			return std::find(kk.begin(), kk.end(), word) != kk.end();
+			for (const auto& s : kk) if (s == word) return true;
+			return false;
 		}
 	public:
 		PreProcessor(Context* context) :ProcessorAbstract("PreProcessor", context) {}
 		PreProcessrel& getrel() {
 			return rel;
 		}
-		void preprocess_faster(std::string file_name,bool has_head, char split = ',', char bracket = ' ', char trans = ' ') {
+		void preprocess_faster(std::string file_name, bool has_head, char split = ',', char bracket = '"', char trans = ' ') {
 			std::vector<char> file_buffer(1024 * 1024);
 			std::ifstream ifs;
 			ifs.rdbuf()->pubsetbuf(file_buffer.data(), file_buffer.size());
@@ -69,9 +81,8 @@ namespace Fd {
 				printf("fail to open file\n");
 				return;
 			}
-			//std::vector<std::unordered_map<std::string, uint32_t, FnvHash>> helper1;
-			//std::vector<std::unordered_map<uint32_t, uint32_t>> helper2;
-			std::vector<std::vector<std::pair<std::string, uint32_t>>> str2ind;
+			std::vector<std::vector<char>> atoms;
+			std::vector<std::vector<std::pair<uint32_t, uint32_t>>> cells;
 			auto be = clock();
 			{
 				std::string line;
@@ -104,21 +115,29 @@ namespace Fd {
 							}
 						}
 						if (!hasinit) {
-							str2ind.push_back(std::vector<std::pair<std::string, uint32_t>>());
-							str2ind.back().reserve(10000);
+							atoms.push_back(std::vector<char>());
+							atoms.back().reserve(10000);
+							cells.push_back(std::vector<std::pair<uint32_t, uint32_t>>());
+							cells.back().reserve(10000);
 						}
-						auto& cur_str2ind = str2ind[i];
-						cur_str2ind.emplace_back(word, j);
+						uint32_t off = (uint32_t)atoms[i].size();
+						atoms[i].insert(atoms[i].end(), word.begin(), word.end());
+						atoms[i].push_back('\0');
+						cells[i].emplace_back(off, j);
 						i++;
 					}
 					if (!line.empty() && line.back() == split) {
 						word = "";
 						if (!hasinit) {
-							str2ind.push_back(std::vector<std::pair<std::string, uint32_t>>());
-							str2ind.back().reserve(10000);
+							atoms.push_back(std::vector<char>());
+							atoms.back().reserve(10000);
+							cells.push_back(std::vector<std::pair<uint32_t, uint32_t>>());
+							cells.back().reserve(10000);
 						}
-						auto& cur_str2ind = str2ind[i];
-						cur_str2ind.emplace_back(word, j);
+						uint32_t off = (uint32_t)atoms[i].size();
+						atoms[i].insert(atoms[i].end(), word.begin(), word.end());
+						atoms[i].push_back('\0');
+						cells[i].emplace_back(off, j);
 						i++;
 					}
 					if (hasinit && i != rel.attri_size) {
@@ -128,6 +147,7 @@ namespace Fd {
 					j++;
 					if ((j % uint32_t(1e5)) == 0)printf("\rline:%d", j);
 					hasinit = true;
+					//if (j == 1e6)break;
 				}
 				rel.rec_size = j;
 				rel.max_ids.resize(rel.attri_size, 0);
@@ -135,32 +155,35 @@ namespace Fd {
 			rel.plis.resize(rel.attri_size);
 			rel.encode_recs.resize(rel.attri_size * rel.rec_size);
 			for (uint32_t k = 0; k < rel.attri_size; ++k) {
-				auto& cur_str2ind = str2ind[k];
+				auto& cur_atoms = atoms[k];
+				auto& cur_cells = cells[k];
 				auto& cur_plis = rel.plis[k];
 				uint32_t& cur_max_attr_rid = rel.max_ids[k];
-				std::sort(cur_str2ind.begin(), cur_str2ind.end(), [](const std::pair<std::string, uint32_t>& p1, const std::pair<std::string, uint32_t>&p2) {
-					return 	p1.first > p2.first;
-				});
-				std::string* pre_str = &cur_str2ind[0].first;
+				std::sort(cur_cells.begin(), cur_cells.end(), [&cur_atoms](const std::pair<uint32_t, uint32_t>& p1, const std::pair<uint32_t, uint32_t>& p2) {
+					return std::strcmp(&cur_atoms[p1.first], &cur_atoms[p2.first]) > 0;
+					});
+				const char* pre_str = &cur_atoms[cur_cells[0].first];
 				cur_plis.scopes_.push_back({ cur_plis.origin_vec_.size(),0 });
 				//encoding and build pli
-				for (auto& [word,rind] : cur_str2ind) {
-					if (is_null(word) && Fd::PluginConfig::NULL_RECOGNIZE) {
+				for (auto& [off, rind] : cur_cells) {
+					const char* word = &cur_atoms[off];
+					bool null_word = is_null(word);
+					if (null_word && Fd::PluginConfig::NULL_RECOGNIZE) {
 						assert(cur_max_attr_rid < UINT_FAST32_MAX);
 						cur_max_attr_rid++;
 					}
 					else {
-						if (word != *pre_str) {
+						if (std::strcmp(word, pre_str) != 0) {
 							if (cur_plis.origin_vec_.size() - cur_plis.scopes_.back().first == 1) {
 								cur_plis.origin_vec_.pop_back();
 							}
 							else {
 								cur_plis.scopes_.back().second = cur_plis.origin_vec_.size();
 								cur_plis.max_cnt_ = std::max(cur_plis.max_cnt_, cur_plis.scopes_.back().second - cur_plis.scopes_.back().first);
-								cur_plis.scopes_.emplace_back(cur_plis.origin_vec_.size(),0);
+								cur_plis.scopes_.emplace_back(cur_plis.origin_vec_.size(), 0);
 							}
 							cur_max_attr_rid++;
-							pre_str = &word;
+							pre_str = word;
 						}
 						cur_plis.origin_vec_.push_back(rind);
 					}
@@ -168,7 +191,7 @@ namespace Fd {
 				}
 				if (cur_plis.scopes_.back().second == 0) {
 					if (cur_plis.origin_vec_.size() - cur_plis.scopes_.back().first <= 1) {
-						if(!cur_plis.origin_vec_.empty())cur_plis.origin_vec_.pop_back();
+						if (!cur_plis.origin_vec_.empty())cur_plis.origin_vec_.pop_back();
 						cur_plis.scopes_.pop_back();
 					}
 					else {
@@ -176,9 +199,11 @@ namespace Fd {
 						cur_plis.max_cnt_ = std::max(cur_plis.max_cnt_, cur_plis.scopes_.back().second - cur_plis.scopes_.back().first);
 					}
 				}
-				if (cur_plis.scopes_.empty()) {//ÖÁÉÙ×°Ò»¸ö
-					cur_plis.scopes_.push_back({0,0});
+				if (cur_plis.scopes_.empty()) {
+					cur_plis.scopes_.push_back({ 0,0 });
 				}
+				std::vector<char>().swap(cur_atoms);
+				std::vector<std::pair<uint32_t, uint32_t>>().swap(cur_cells);
 			}
 			timecnter_[get_name()] += double(clock() - be) / CLOCKS_PER_SEC;
 			context_->attri_size_ = rel.attri_size;
@@ -188,7 +213,7 @@ namespace Fd {
 
 			if (FdCommon::FileConfig::ENCODE) {
 				std::cout << "encode_out\n";
-				std::ofstream ofs(FdCommon::FileConfig::ENCODE_FILE_PATH);
+				std::ofstream ofs("D:\\download\\pyro_run\\iris_encode.csv");
 				for (uint32_t i = 0; i < rel.rec_size; ++i) {
 					for (uint32_t j = 0; j < rel.attri_size; ++j) {
 						ofs << rel.get_rec(i, j);
