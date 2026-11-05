@@ -213,7 +213,7 @@ namespace Fd {
 
 			if (FdCommon::FileConfig::ENCODE) {
 				std::cout << "encode_out\n";
-				std::ofstream ofs("D:\\download\\pyro_run\\iris_encode.csv");
+				std::ofstream ofs(FdCommon::FileConfig::ENCODE_FILE_PATH);
 				for (uint32_t i = 0; i < rel.rec_size; ++i) {
 					for (uint32_t j = 0; j < rel.attri_size; ++j) {
 						ofs << rel.get_rec(i, j);

@@ -43,7 +43,7 @@ void configuration_read(std::string configure,Fd::Context& c) {
 	Fd::FileConfig::ENCODE = false;
 	tmp = configuration["ENCODE_FILE_PATH"];
 	Fd::FileConfig::ENCODE = true;
-	Fd::FileConfig::ENCODE_FILE_PATH = tmp[0];
+	Fd::FileConfig::ENCODE_FILE_PATH = tmp;
 	tmp = configuration["CONF"];
 	CONF_PRE conf = CONF_PRE::N9;
 	if (tmp.size() >= 2 && tmp[0] == '9') {

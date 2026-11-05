@@ -102,8 +102,8 @@ public:
 	bool filter1(double lhs_sup , double err){
 		return err / lhs_sup > 0.1;
 	}
-	//¸ù¾Ýrhs·Çnull²¿·ÖµÄsupÇóÒ»¸ö´óÓÚµÈÓÚsupµÄº¯Êý±í´ïÐèÒª¶àÉÙ1-err²ÅÄÜÈ·ÐÅÊÇÒ»¸öafd
-	//Èç¹ûÖ»ÓÃ´¿err£¬´ó²¿·Ö»á¹ýÐ¡£¬Êµ¼ÊÉÏ»¹ÊÇÐèÒªÓÃrelated_errÀ´×öÕâ¼þÊÂ
+	//ï¿½ï¿½ï¿½ï¿½rhsï¿½ï¿½nullï¿½ï¿½ï¿½Öµï¿½supï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Úµï¿½ï¿½ï¿½supï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½1-errï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½afd
+	//ï¿½ï¿½ï¿½Ö»ï¿½Ã´ï¿½errï¿½ï¿½ï¿½ó²¿·Ö»ï¿½ï¿½Ð¡ï¿½ï¿½Êµï¿½ï¿½ï¿½Ï»ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½related_errï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	bool filter3(
 		double lhs_sup,
 		double err,
@@ -112,14 +112,14 @@ public:
 		double not_null_max_agr = 1;
 		double rhs_agr_max_agr =
 			(double)prel.plis[attri].get_max_agr_size() /
-			c_->get_tot_agr_size();//Êµ¼ÊµÄtuple¶Ô
-		double scaling_sup = rhs_agr_max_agr / not_null_max_agr;//div 0£¿
-		//µÃµ½Èç¹ûnull²»´æÔÚ£¬ÄÇÃ´rhsÓ¦µ±Õ¼¾Ý¶àÉÙtuple¶Ô
-		double boundary = std::min(std::pow(scaling_sup, 0.4), 1.);//²ÎÊýÔ½Ð¡ÏÞÖÆÔ½½ô
-		//pow¼ÆËãµÃµ½ÔÚÎÞnullÇé¿öÏÂµÄboundary£¬³Ënot_null·ÅËõÒò×Ó£¬µÃµ½ÔÚnot_nullÖÐÄÜ¹»Ö§³ÖÕâÌõfd³ÉÁ¢µÄÖ¤¾ÝÕ¼¾Ý¶àÉÙ
+			c_->get_tot_agr_size();//Êµï¿½Êµï¿½tupleï¿½ï¿½
+		double scaling_sup = rhs_agr_max_agr / not_null_max_agr;//div 0ï¿½ï¿½
+		//ï¿½Ãµï¿½ï¿½ï¿½ï¿½nullï¿½ï¿½ï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½Ã´rhsÓ¦ï¿½ï¿½Õ¼ï¿½Ý¶ï¿½ï¿½ï¿½tupleï¿½ï¿½
+		double boundary = std::min(std::pow(scaling_sup, 0.4), 1.);//ï¿½ï¿½ï¿½ï¿½Ô½Ð¡ï¿½ï¿½ï¿½ï¿½Ô½ï¿½ï¿½
+		//powï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½nullï¿½ï¿½ï¿½ï¿½Âµï¿½boundaryï¿½ï¿½ï¿½ï¿½not_nullï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó£ï¿½ï¿½Ãµï¿½ï¿½ï¿½not_nullï¿½ï¿½ï¿½Ü¹ï¿½Ö§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½fdï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½Õ¼ï¿½Ý¶ï¿½ï¿½ï¿½
 		//double cur_sup = not_null_max_agr - err;
 		double cur_sup = 1 - err / lhs_sup;
-		//ÓÉÓÚÊÇ²ÉÑùËã·¨£¬×Ü»áÓÐÎó²îµÄ£¬²»¿ÉÄÜ°Ù·Ö°Ù×¼È·£¬Òò´Ë
+		//ï¿½ï¿½ï¿½ï¿½ï¿½Ç²ï¿½ï¿½ï¿½ï¿½ã·¨ï¿½ï¿½ï¿½Ü»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü°Ù·Ö°ï¿½×¼È·ï¿½ï¿½ï¿½ï¿½ï¿½
 		
 		//std::cout <<boundary<< "\n";
 		double boundary_err = 1.f / c_->rec_size_;
@@ -127,8 +127,8 @@ public:
 		//std::cout << not_null_max_agr << '\n' << boundary - boundary_err << '\n';
 		return cur_sup <= boundary - boundary_err;
 	}
-	//Õâ¸öÈç¹û¸ù¾ÝerrÀ´£¬¾ÍÖ»»áÔÚ¼«¶ËÇé¿ö·¢»Ó×÷ÓÃ£¬ÊÇ·ñÓ¦µ±¸Ä³ÉÏà¶Ôerr
-	//ÈÎÒâÒ»¸öËæ×Å²ÎÊýÔö´ó¶øÔö´óµÄº¯Êý£¬½éÓÚ0~1
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½errï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½ï¿½Ú¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½Ç·ï¿½Ó¦ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½err
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Å²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0~1
 	std::string filter(
 		double lhs_sup,
 		double err,Fd::PreProcessor::PreProcessrel& prel,uint32_t attri) {
@@ -146,7 +146,7 @@ uint64_t sign_sample_size(double p0,double cc,CONF_PRE c) {
 	if (rel > UINT64_MAX_D)return UINT64_MAX;
 	return rel;
 }
-//YÊ¶±ðÂÊ
+//YÊ¶ï¿½ï¿½ï¿½ï¿½
 double unknown_peak_bound(uint64_t sample_size, double bound, CONF_PRE c) {
 	return bound - 1 + std::exp(std::log(one_sided_alpha_of_Z(c)) / sample_size);
 }
@@ -158,7 +158,7 @@ std::pair<double,double> over_Z(double p0, uint32_t sample_size, CONF_PRE c) {
 struct PliTreeNode;
 struct PliTreeNodeWithPrefix {
 	PliTreeNode* node;
-	Fd::bs wholeprefix;//ÍêÕûÇ°×º
+	Fd::bs wholeprefix;//ï¿½ï¿½ï¿½ï¿½Ç°×º
 };
 class PliTreeNode :public Fd::DictTreeNode_p<PliTreeNode*> {
 	friend class PliTree;
@@ -180,7 +180,7 @@ public:
 		std::bernoulli_distribution coin(p);
 		return coin(rng) && sub_node_size > 10 && pli_repeated_size > 1e1;
 	}
-	//µÚÒ»¸ö·µ»Øpli£¬µÚ¶þ¸ö·µ»Øº¢×ÓÊ÷ÐèÒªÉ¾³ýµÄ½Úµã¸öÊý
+	//ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½pliï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÒªÉ¾ï¿½ï¿½ï¿½Ä½Úµï¿½ï¿½ï¿½ï¿½
 	std::pair<Fd::PliClass*,uint32_t> getPliInner(
 		Fd::OneHotBsSet& lhs,
 		Fd::PreProcessor::PreProcessrel& prel,
@@ -190,7 +190,7 @@ public:
 		Fd::bs nearest_pli) {
 		
 		uint32_t return_sub_node_size_ = 0;
-		if (plimark.any()) {//Ö»ÒªÓÐ£¬ËûÒ»¶¨ÊÇÒ»¸ö¸ü½Ó½üµÄ½á¹û
+		if (plimark.any()) {//Ö»Òªï¿½Ð£ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ó½ï¿½ï¿½Ä½ï¿½ï¿½
 			nearest_pli = plimark;
 			nearest_pli_struct = pli;
 		}
@@ -198,7 +198,7 @@ public:
 		if (lhs_node != Fd::EMPTY_MARK)wrap_lhs.set(lhs_node);
 		
 		if(view_i == lhs.view_vec.size()){
-			//¼ÈÈ»Õâ¸ö¶¼ËãÁË£¬ËùÒÔ»¹ÊÇ´æ´¢Ò»´Î
+			//ï¿½ï¿½È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½Ô»ï¿½ï¿½Ç´æ´¢Ò»ï¿½ï¿½
 			return_sub_node_size_ = sub_node_size;
 			auto plirel = Fd::PointMulti()(nearest_pli_struct, wrap_lhs & (~nearest_pli), prel,true);
 			pli = plirel;
@@ -210,7 +210,7 @@ public:
 
 		Fd::bs next_nearest_pli = nearest_pli;
 		if (plimark!=wrap_lhs&&should_caculate(sub_node_size,nearest_pli_struct->reapeated_cnt(),prel)) {
-			return_sub_node_size_ = sub_node_size;//Ö÷ÒªÊÇÎªÁË¸æËßÇ°ÃæµÄ½Úµã±ðËãÁË£¬ºóÃæÒÑ¾­ÓÐ¸üºÃµÄ½á¹ûÁË
+			return_sub_node_size_ = sub_node_size;//ï¿½ï¿½Òªï¿½ï¿½Îªï¿½Ë¸ï¿½ï¿½ï¿½Ç°ï¿½ï¿½Ä½Úµï¿½ï¿½ï¿½ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½Ð¸ï¿½ï¿½ÃµÄ½ï¿½ï¿½ï¿½ï¿½
 			//global_storage.insert({ wrap_lhs, Fd::PointMulti()(global_storage.at(nearest_pli), wrap_lhs & (~nearest_pli), prel,true) });
 			pli = Fd::PointMulti()(nearest_pli_struct, wrap_lhs & (~nearest_pli), prel, true);
 			next_nearest_pli = wrap_lhs;
@@ -234,7 +234,7 @@ public:
 	int32_t sub_node_size = 0;
 	Fd::PliClass* pli;
 	Fd::bs rhsmark; //rhs end 0&1->not 0&0->maybe not 1&0->maybe yes 1&1->yes
-	Fd::bs plimark; //ÓÃÓÚÖ¸ÏòÉÏÒ»¸ö¿ÉÓÃµÄpli
+	Fd::bs plimark; //ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½pli
 	PliTreeNode() :DictTreeNode_p{ Fd::EMPTY_MARK }, plimark{ 0 }, sub_node_size{ 0 }, pli{nullptr} {};
 	PliTreeNode(uint32_t lhs_node_, Fd::bs pli, int32_t origin_size) :
 		DictTreeNode_p{ lhs_node_ }, plimark{ pli }, sub_node_size{ origin_size } {
@@ -290,14 +290,14 @@ public:
 		root->getLevelInner(levnumber, container, 0);
 	}
 	void getNextLevel(std::vector<PliTreeNodeWithPrefix>& currentLevel, std::vector<PliTreeNodeWithPrefix>& nextLevel) {
-		for (auto& wrapnode : currentLevel) {//²ã¼¶ÏòÏÂ
+		for (auto& wrapnode : currentLevel) {//ï¿½ã¼¶ï¿½ï¿½ï¿½ï¿½
 			wrapnode.node->getChildren(wrapnode.wholeprefix, nextLevel);
 		}
 	}
 	Fd::PliClass* getPli(Fd::bs lhs,Fd::PreProcessor::PreProcessrel& prel) {
 		uint32_t maximum_sub_size = root->sub_node_size;
 		if (lhs.none()) {
-			return nullptr;//Æíµ»°É
+			return nullptr;//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		}
 		bsset_.set(lhs);
 		auto child_rel = root->getPliInner(bsset_, prel , 0, 0, nullptr ,0);
@@ -363,7 +363,7 @@ struct Candidate {
 				candi[j] = candi[i];
 				j++;
 			}
-			//Òª¼Ó¸öcountÂð
+			//Òªï¿½Ó¸ï¿½countï¿½ï¿½
 		}
 		candi.resize(j);
 	}
@@ -392,7 +392,7 @@ struct Candidate {
 			if (is_supset) {
 				next_err += candi_.second;
 			}
-			else {//·Ç³¬¼¯¼ÓÈëÏÂ²ã	
+			else {//ï¿½Ç³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â²ï¿½	
 				next_candi.candi.push_back(candi_);
 			}
 		}
@@ -402,21 +402,12 @@ struct Candidate {
 		for (auto& bits : candi) {
 			bits.first &= X;
 		}
-#ifdef PARALLEL_SORT
-		std::sort(std::execution::par_unseq,candi.begin(), candi.end(), [](const std::pair<Fd::bs, uint64_t>& b1, const std::pair<Fd::bs, uint64_t>& b2) {
-			if (b1.first.count() == b2.first.count()) {
-				return Fd::bscomp()(b1.first, b2.first);
-			}
-			return b1.first.count() > b2.first.count();
-			});
-#else
 		std::sort(candi.begin(), candi.end(), [](const std::pair<Fd::bs, uint64_t>& b1, const std::pair<Fd::bs, uint64_t>& b2) {
 			if (b1.first.count() == b2.first.count()) {
 				return Fd::bscomp()(b1.first, b2.first);
 			}
 			return b1.first.count() > b2.first.count();
 			});
-#endif
 		if (candi.empty()/* || candi.front().first.none()*/) { candi.clear(); return; }
 		uint32_t j = 0;
 		for (uint32_t i = 1; i < candi.size(); ++i) {
@@ -432,21 +423,12 @@ struct Candidate {
 	}
 	//Significantly reduce the subsequent rearrangement cost.
 	void sort_err() {
-#ifdef PARALLEL_SORT
-		std::sort(std::execution::par_unseq,candi.begin(), candi.end(), [](const std::pair<Fd::bs, double>& b1, const std::pair<Fd::bs, double>& b2) {
-			if (b1.first.count() == b2.first.count()) {
-				return b1.second > b2.second;
-			}
-			return b1.first.count() > b2.first.count();
-			});
-#else
 		std::sort(candi.begin(), candi.end(), [](const std::pair<Fd::bs, double>& b1, const std::pair<Fd::bs, double>& b2) {
 			if (b1.first.count() == b2.first.count()) {
 				return b1.second > b2.second;
 			}
 			return b1.first.count() > b2.first.count();
 			});
-#endif
 	}
 	auto pop_front() { auto rel = candi[front_id]; front_id++; return rel; }
 	bool empty() const { return front_id >= candi.size(); }
@@ -454,7 +436,7 @@ struct Candidate {
 
 class PliManager {
 	Fd::Context* c;
-	double sample_booster = 10.0;//Õâ¸ö¿Ï¶¨µÃ¸Ä£¬ÏÖÔÚ»¹²»È·¶¨ÔõÃ´¸Ä
+	double sample_booster = 10.0;//ï¿½ï¿½ï¿½ï¿½Ï¶ï¿½ï¿½Ã¸Ä£ï¿½ï¿½ï¿½ï¿½Ú»ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½Ã´ï¿½ï¿½
 	std::unordered_map<Fd::bs, Fd::PliClass*> bs2pli;
 	Fd::DictTree trie;
 	std::vector<Fd::bs> container;
@@ -512,7 +494,7 @@ public:
 					if (!in_cache) {
 						delete rel_pli;
 					}
-					if (next_pli->reapeated_cnt() > (c->rec_size_ / 20) && coin(rng)) {//½öµ±pli×ã¹»´óµÄÊ±ºò²ÅÓÐ¿ÉÄÜ³ÉÎª¸ü¶àsuperµÄsub
+					if (next_pli->reapeated_cnt() > (c->rec_size_ / 20) && coin(rng)) {//ï¿½ï¿½ï¿½ï¿½pliï¿½ã¹»ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ð¿ï¿½ï¿½Ü³ï¿½Îªï¿½ï¿½ï¿½ï¿½superï¿½ï¿½sub
 						trie.add(nextX);
 						bs2pli.insert({ nextX,next_pli });
 						in_cache = true;
@@ -544,7 +526,7 @@ struct Mergable_bits {
 				candi[j] = candi[i];
 				j++;
 			}
-			//Òª¼Ó¸öcountÂð
+			//Òªï¿½Ó¸ï¿½countï¿½ï¿½
 		}
 		candi.resize(j);
 	}
@@ -558,7 +540,7 @@ struct Mergable_bits {
 				candi[j] = candi[i];
 				j++;
 			}
-			//Òª¼Ó¸öcountÂð
+			//Òªï¿½Ó¸ï¿½countï¿½ï¿½
 		}
 		candi.resize(j);
 	}
@@ -611,21 +593,12 @@ struct Mergable_bits {
 		for (auto& bits : candi) {
 			bits &= X;
 		}
-#ifdef PARALLEL_SORT
-		std::sort(std::execution::par_unseq,candi.begin(), candi.end(), [](const Fd::bs& b1, const Fd::bs& b2) {
-			if (b1.count() == b2.count()) {
-				return Fd::bscomp()(b1, b2);
-			}
-			return b1.count() > b2.count();
-			});
-#else
 		std::sort(candi.begin(), candi.end(), [](const Fd::bs& b1, const Fd::bs& b2) {
 			if (b1.count() == b2.count()) {
 				return Fd::bscomp()(b1, b2);
 			}
 			return b1.count() > b2.count();
 			});
-#endif
 		if (candi.empty() || candi.front().none()) { candi.clear(); return; }
 		uint32_t j = 0;
 		for (uint32_t i = 1; i < candi.size(); ++i) {
@@ -751,7 +724,7 @@ struct MultiCandidate {
 	void clear() {
 		front_id = 0; candi.clear();
 	}
-	//ÓÉÓÚËùÓÐµÄÌ½Ë÷¿Õ¼äÖÕÖ¹¶øÖÕÖ¹
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ðµï¿½Ì½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½Ö¹
 	void clip_by_bs(Fd::bs X) {
 		uint32_t j = 0;
 		for (uint32_t i = 0; i < candi.size(); ++i) {
@@ -762,24 +735,11 @@ struct MultiCandidate {
 				candi[j] = std::move(candi[i]);
 				j++;
 			}
-			//Òª¼Ó¸öcountÂð
+			//Òªï¿½Ó¸ï¿½countï¿½ï¿½
 		}
 		candi.resize(j);
 	}
 	void sort_err(std::vector<uint32_t>& Yind, VecMem<double>& vm) {
-#ifdef PARALLEL_SORT
-		std::sort(std::execution::par_unseq,candi.begin(), candi.end(), [&Yind, &vm](const MultiCandidate::CandiUnit& b1, const MultiCandidate::CandiUnit& b2) {
-			if (b1.candibs.count() == b2.candibs.count()) {
-				double bc1 = 0, bc2 = 0;
-				for (auto& ind : Yind) {
-					bc1 += vm.ind_val(ind, b1.cnt_id);
-					bc2 += vm.ind_val(ind, b2.cnt_id);
-				}
-				return bc1 > bc2;
-			}
-			return b1.candibs.count() > b2.candibs.count();
-			});
-#else
 		std::sort(candi.begin(), candi.end(), [&Yind, &vm](const MultiCandidate::CandiUnit& b1, const MultiCandidate::CandiUnit& b2) {
 			if (b1.candibs.count() == b2.candibs.count()) {
 				double bc1 = 0, bc2 = 0;
@@ -791,7 +751,6 @@ struct MultiCandidate {
 			}
 			return b1.candibs.count() > b2.candibs.count();
 			});
-#endif
 	}
 	void generate_next_candi_and_clip(
 		uint32_t attri_size,
@@ -817,7 +776,7 @@ struct MultiCandidate {
 					next_err[ind] += tmp_vm.ind_val(ind, candi_.cnt_id);//candi.cnt[ind]
 				}
 			}
-			else {//·Ç³¬¼¯¼ÓÈëÏÂ²ã	
+			else {//ï¿½Ç³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â²ï¿½	
 				next_candi.candi.push_back({ candi_.candibs , tmp_vm.alloc(attri_size + 1) });
 				tmp_vm.cpy(candi_.cnt_id.first, candi_.cnt_id.second, next_candi.candi.back().cnt_id.first);
 			}
@@ -828,21 +787,12 @@ struct MultiCandidate {
 		for (auto& bits : candi) {
 			bits.candibs &= X;
 		}
-#ifdef PARALLEL_SORT
-		std::sort(std::execution::par_unseq,candi.begin(), candi.end(), [](const MultiCandidate::CandiUnit& b1, const MultiCandidate::CandiUnit& b2) {
-			if (b1.candibs.count() == b2.candibs.count()) {
-				return Fd::bscomp()(b1.candibs, b2.candibs);
-			}
-			return b1.candibs.count() > b2.candibs.count();
-			});
-#else
 		std::sort(candi.begin(), candi.end(), [](const MultiCandidate::CandiUnit& b1, const MultiCandidate::CandiUnit& b2) {
 			if (b1.candibs.count() == b2.candibs.count()) {
 				return Fd::bscomp()(b1.candibs, b2.candibs);
 			}
 			return b1.candibs.count() > b2.candibs.count();
 			});
-#endif
 		if (candi.empty() || candi.front().candibs.none()) { candi.clear(); return; }
 		uint32_t j = 0;
 		for (uint32_t i = 1; i < candi.size(); ++i) {

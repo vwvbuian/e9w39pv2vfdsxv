@@ -4,7 +4,6 @@
 #include <queue>
 #include <unordered_set>
 #include <set>
-#include <omp.h>
 namespace Fd {
 	using namespace FdCommon;
 	class SamplerAbstract :public ProcessorAbstract {
@@ -63,8 +62,7 @@ namespace Fd {
 			rel.bitskvs.reserve(5000);
 			uint64_t cnt = 0;
 			std::random_device rd;
-			std::mt19937 gen(1991);//1991
-			//std::mt19937 gen(rd());
+			std::mt19937 gen(rd());
 			std::uniform_int_distribution<uint32_t> dis(0, prel.rec_size - 1);
 			for (uint32_t i = 0; i < sample_size; ++i) {
 				uint32_t a = dis(gen);

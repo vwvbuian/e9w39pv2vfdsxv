@@ -6,10 +6,7 @@
 #include "config.h"
 #include "immintrin.h"
 #include <cstring>
-//#define PARALLEL_VALIDATION
-//#define PARALLEL_SORT
 #define SOLVE_UNKNOWN
-//#define PARALLEL_SEARCHSPACE //
 
 namespace FdCommon {
 	using ull = unsigned long long;

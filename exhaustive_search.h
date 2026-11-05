@@ -533,7 +533,7 @@ public:
 		return { validate_rhs_parallel(prel, base_pli, rhs),base_pli };
 	}
 	void exact_caculate_(Fd::PreProcessor::PreProcessrel& prel){
-		
+		auto be = std::chrono::high_resolution_clock::now();
 		PliManager mgr(c); mgr.init(prel);
 		std::vector<Mergable_bits> unknown_peak(c->attri_size_ + 1);
 		double peak_errY = unknown_peak_bound(truly_sample_size, c->err_bound_, ubound);
@@ -542,113 +542,6 @@ public:
 			});
 		std::vector<std::pair<Fd::bs, Fd::PliClass*>> sub_pli(to_check_fds.size(), { 0,nullptr });
 		std::cout << "to_caculate_size:" << to_check_fds.size() << "\n";
-#ifdef PARALLEL_VALIDATION
-		{
-			std::vector<std::pair<uint32_t,std::future<std::pair<std::vector<double>, Fd::PliClass*>>>>futures_with_id;
-			const uint32_t WINDOWS_SIZE = std::thread::hardware_concurrency();
-
-			uint32_t start_id = 0;
-			for (uint32_t i = 0; i < c->attri_size_; ++i) {
-				uint32_t end_id = start_id;
-				for (; end_id < to_check_fds.size(); ++end_id) {
-					auto& cur_node = to_check_fds[end_id];
-					if (cur_node.lhs.count() != i)break;
-				}
-				uint32_t j = start_id;
-				//init
-				for (; j < end_id && futures_with_id.size() < WINDOWS_SIZE; ++j) {
-					auto& task_node = to_check_fds[j];
-					if (task_node.rhs.none())continue;
-					auto& sub = sub_pli[j];
-					futures_with_id.push_back({ j, std::async(std::launch::async, [this, &prel, &task_node, &sub] {
-						return validation_task(prel, task_node.lhs, task_node.rhs, sub.first, sub.second);
-					}) });
-				}
-				bool has_finished = false;
-				while (j<end_id || !has_finished) {
-					has_finished = true;
-					for (auto& fut : futures_with_id) {
-						if (fut.second.valid() && fut.second.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-							auto& cur_node = to_check_fds[fut.first];
-							auto [rhs_err, base_pli] = fut.second.get();
-							uint32_t node_id = fut.first;
-							//重载任务
-							{
-								if (j < end_id) {
-									auto& task_node = to_check_fds[j];
-									auto& sub = sub_pli[j];
-										fut = { j, std::async(std::launch::async, [this, &prel, &task_node, &sub] {
-								return validation_task(prel, task_node.lhs, task_node.rhs, sub.first, sub.second); }) };
-									j++;
-								}
-							}
-							//后处理
-							for (uint32_t ind = 0; ind < c->attri_size_ + 1; ++ind) {
-								if (cur_node.rhs[ind]) {
-									if (ind == c->attri_size_ && rhs_err[ind] >= c->sup_bound_
-										|| ind != c->attri_size_ && rhs_err[ind] >= c->err_bound_) {
-										rel.maximal_afd_and_auc[ind].candi.push_back(cur_node.lhs);
-									}
-								}
-							}
-							Fd::bs to_eliminate_bits;
-							for (uint32_t ind = 0; ind < c->attri_size_; ++ind) {
-								if (cur_node.rhs[ind]) {
-									if (ind != c->attri_size_) {
-										if (rhs_err[ind] < peak_errY) {
-											to_eliminate_bits.set(ind);
-										}
-										if (rhs_err[ind] < c->err_bound_ && rhs_err[ind] >= peak_errY) {
-											unknown_peak[ind].candi.push_back(cur_node.lhs);
-										}
-									}
-									else if (ind == c->attri_size_) {
-										if (rhs_err[ind] < peak_supY) {
-											to_eliminate_bits.set(ind);
-										}
-										if (rhs_err[ind] < c->sup_bound_ && rhs_err[ind] >= peak_supY) {
-											unknown_peak[ind].candi.push_back(cur_node.lhs);
-										}
-									}
-								}
-							}
-							for (uint32_t k = node_id + 1; k < to_check_fds.size(); ++k) {
-								if ((cur_node.lhs & to_check_fds[k].lhs) == cur_node.lhs) {
-									to_check_fds[k].rhs &= ~to_eliminate_bits;
-									if (!sub_pli[k].second || sub_pli[k].second->reapeated_cnt() > base_pli->reapeated_cnt()) {
-										sub_pli[k] = { cur_node.lhs ,base_pli };
-									}
-								}
-							}
-							mgr.cache_pli(cur_node.lhs, base_pli);
-						}
-						else {
-							has_finished = has_finished && !fut.second.valid();
-						}
-					}
-				}
-				futures_with_id.clear();//层次完成，clear
-				start_id = end_id;
-			}
-		}
-#ifdef SOLVE_UNKNOWN
-		/*for (uint32_t i = 0; i < c->attri_size_; ++i) {
-			safety_net_task(unknown_peak[i],prel,mgr,i);
-		}*/
-		{
-			std::cout << "solve unknown peak\n";
-			std::vector<std::future<void>> futures;
-			for (uint32_t rhs_i = 0; rhs_i < c->attri_size_; ++rhs_i) {
-				futures.push_back(std::async(std::launch::async, [this, &mgr, &unknown_peak, &prel, rhs_i] {
-					safety_net_task(unknown_peak[rhs_i], prel, mgr, rhs_i);
-					}));
-			}
-			for (auto& fut : futures) {
-				fut.get();
-			}
-		}
-#endif
-#else
 		for (uint32_t i = 0; i < to_check_fds.size(); ++i) {
 			if (i % 100 == 0)std::cout << i << "\r";
 			auto& cur_node = to_check_fds[i];
@@ -702,12 +595,14 @@ public:
 				}
 			}
 		}
-#ifdef SOLVE_UNKNOWN
+		auto en = std::chrono::high_resolution_clock::now();
+		timecnter_[get_name() + " | " + "rejection_auditor:"] = std::chrono::duration<double>(en - be).count();
+		be = std::chrono::high_resolution_clock::now();
 		for (uint32_t rhs_i = 0; rhs_i < c->attri_size_; ++rhs_i) {
 			safety_net_task(unknown_peak[rhs_i],prel,mgr,rhs_i);
 		}
-#endif
-#endif
+		en = std::chrono::high_resolution_clock::now();
+		timecnter_[get_name() + " | " + "non-afd refiner:"] = std::chrono::duration<double>(en - be).count();
 		//safety_net(unknown_peak,prel,mgr);
 	}
 	void execute(Fd::PreProcessor::PreProcessrel& prel,SAMPLE_TYPE t) {
@@ -727,34 +622,6 @@ public:
 		sign_bound.get_bound(false) = over_Z(unknown_peak_bound(truly_sample_size, c->err_bound_, ubound), truly_sample_size, confi);
 		sign_bound.get_bound(true) = over_Z(c->err_bound_, truly_sample_size, confi);
 		be = std::chrono::high_resolution_clock::now();
-#ifdef PARALLEL_SEARCHSPACE
-		for (auto& bits : bitskvs) {
-			ratio_bitskvs.push_back({ bits.first,(double)bits.second / truly_sample_size });
-		}
-		std::unordered_map<Fd::bs, TreeNode> to_check_map;
-		std::vector<std::pair<uint32_t,std::future<std::vector<std::pair<Fd::bs,double>>>>> futures_with_id;
-		for (auto& ind : toValidYind[0]) {
-			futures_with_id.push_back({ind,std::async(std::launch::async, [this,&X,&ind]() {
-				return search_task(X,ind);
-			})});
-		}
-		for (auto& fut : futures_with_id) {
-			auto rel = fut.second.get();
-			for (auto& to_check_node : rel) {
-				auto insert_rel = to_check_map.insert({ to_check_node.first,TreeNode() });
-				insert_rel.first->second.lhs = to_check_node.first;
-				insert_rel.first->second.rhs.set(fut.first);
-				if (insert_rel.first->second.cnt_id.second == 0) {
-					insert_rel.first->second.cnt_id = global_rel_vm.alloc(c->attri_size_ + 1);
-				}
-				global_rel_vm.ind_val(fut.first, insert_rel.first->second.cnt_id) = to_check_node.second;
-			}
-		}
-		futures_with_id.clear();
-		for (auto& node : to_check_map) {
-			to_check_fds.push_back(node.second);
-		}
-#else
 		for (auto& bits : bitskvs) {
 			ratio_bitskvs.push_back({ bits.first,(double)bits.second / truly_sample_size });
 			MultiCandidate::CandiUnit candi({ bits.first,tmp_vm.alloc(c->attri_size_ + 1) });
@@ -763,12 +630,11 @@ public:
 			candidates[0].candi.push_back(std::move(candi));
 		}	
 		exhaustive_search_auc_afd_inner(X, Y, 0, 0);
-#endif
 
 		en = std::chrono::high_resolution_clock::now();
-		timecnter_[get_name() + "|" + "nonAFD-sampler:"] = std::chrono::duration<double>(en - be).count();
+		timecnter_[get_name() + "|" + "hypergraph-sampler:"] = std::chrono::duration<double>(en - be).count();
 		if (t == RANDOM) {
-			be = std::chrono::high_resolution_clock::now();
+			
 			for (uint32_t i = 0; i < c->attri_size_; ++i) {
 				for (auto& bits : container) {
 					if (bits.second[i]) {
@@ -782,8 +648,6 @@ public:
 				}
 			}
 			exact_caculate_(prel);
-			en = std::chrono::high_resolution_clock::now();
-			timecnter_[get_name() + "|" + "caculate_pli:"] = std::chrono::duration<double>(en - be).count();
 		}
 		else {
 
