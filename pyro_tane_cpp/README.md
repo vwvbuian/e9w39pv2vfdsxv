@@ -106,31 +106,3 @@ approximate thresholds keys are not pruned (cf. the modified `TaneX` in the Java
 so the lattice — and hence the runtime — can grow quickly. TANE has no sampling and is not
 competitive on wide relations (e.g. the 30-column `diabetic_30c_encode.csv`); use `./pyro`
 for those.
-
-## Correctness
-
-The implementation was validated against an independent brute-force enumerator:
-
-* Paper Table 1 (`testdata/person.csv`): 17 AFDs and 5 AUCCs match exactly.
-* 20 random datasets (seeds 1–5, 6/8 columns, 30/60 rows): all match.
-* 10-column dataset: 360 AFDs and 45 AUCCs match with default sampling, `--sample-size 0`,
-  and small samples under different seeds.
-
-TANE was validated similarly:
-
-* Exact mode (`--max-fd-error 0 --max-ucc-error 0`) matches `./pyro` on `testdata/person.csv`,
-  and its `g1prime` approximate results (17 AFDs / 5 AUCCs) match `./pyro`'s dependency sets.
-* The `g3` error measure and the discovered minimal AFD/AUCC sets were checked against an
-  independent brute-force enumerator on 144 random cases (3 seeds × 12 datasets × 4 threshold
-  pairs) — all match. The `g1prime` measure matches `./pyro` on random datasets as well.
-
-## Scope
-
-Ported: `pyro-core` algorithm + a CSV CLI (replacing the Metanome wrapper).
-
-Not ported: Akka/Scala distributed execution, Metanome/Metacrate integration, the remaining
-comparison algorithms (Ducc/Dfd/Fdep), and FD scoring. The Java RSS-based memory watchdog is
-replaced by an opt-in cache shrink (`--memory-budget-mb`).
-
-The `./tane` binary is an independent C++ implementation of the TANE algorithm (see above);
-it is not part of the Pyro design document.
