@@ -29,27 +29,24 @@ void configuration_read(std::string configure, Fd::Context& c) {
 	Fd::FileConfig::ENCODE = false;
 	tmp = configuration["ENCODE_FILE_PATH"];
 	Fd::FileConfig::ENCODE_FILE_PATH = tmp[0];
-	tmp = configuration["CONF"];
-	CONF_PRE conf = CONF_PRE::N9;
-	if (tmp.size() >= 2 && tmp[0] == '9') {
-		if (tmp[1] == '5')conf = CONF_PRE::N5;
-		if (tmp[1] == '0')conf = CONF_PRE::N0;
-		if (tmp[1] == '9') {
-			if (tmp.size() > 2)conf = CONF_PRE::N99;
-			else conf = CONF_PRE::N9;
+	auto parse_conf = [](const std::string& s) {
+		CONF_PRE conf = CONF_PRE::N9;
+		if (s == "NB" || s == "nb" || s == "Nb" || s == "nB")return CONF_PRE::NB;
+		if (s.size() >= 2 && s[0] == '9') {
+			if (s[1] == '5')conf = CONF_PRE::N5;
+			if (s[1] == '0')conf = CONF_PRE::N0;
+			if (s[1] == '9') {
+				if (s.size() > 2)conf = CONF_PRE::N99;
+				else conf = CONF_PRE::N9;
+			}
 		}
-	}
+		return conf;
+	};
+	tmp = configuration["CONF"];
+	CONF_PRE conf = parse_conf(tmp);
 	Fd::InductorConfig::SIGNIFICANCE = uint32_t(conf);
 	tmp = configuration["SAFTEY_NET"];
-	CONF_PRE saftey_net_param = CONF_PRE::N9;
-	if (tmp.size() >= 2 && tmp[0] == '9') {
-		if (tmp[1] == '5')saftey_net_param = CONF_PRE::N5;
-		if (tmp[1] == '0')saftey_net_param = CONF_PRE::N0;
-		if (tmp[1] == '9') {
-			if (tmp.size() > 2)saftey_net_param = CONF_PRE::N99;
-			else saftey_net_param = CONF_PRE::N9;
-		}
-	}
+	CONF_PRE saftey_net_param = parse_conf(tmp);
 	Fd::InductorConfig::SAFTEYNET_BOUND = uint32_t(saftey_net_param);
 	Fd::InductorConfig::THRESHOLD = configuration["THRESHOLD"];
 	Fd::FileConfig::SOTA_OUTFILE_PATH = configuration["SOTA_OUTFILE_PATH"];
@@ -64,7 +61,7 @@ void configuration_read(std::string configure, Fd::Context& c) {
 void replaceInFile(const std::string& filename,
 	const std::string& target,
 	const std::string& replacement) {
-	// ¶ÁÈ¡Õû¸öÎÄ¼þ
+	// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½
 	std::ifstream inFile(filename);
 	if (!inFile) {
 		std::cerr << "cann't open file"<< filename << std::endl;
@@ -75,14 +72,14 @@ void replaceInFile(const std::string& filename,
 		std::istreambuf_iterator<char>());
 	inFile.close();
 
-	// Ö´ÐÐÌæ»»
+	// Ö´ï¿½ï¿½ï¿½æ»»
 	size_t pos = 0;
 	while ((pos = content.find(target, pos)) != std::string::npos) {
 		content.replace(pos, target.length(), replacement);
 		pos += replacement.length();
 	}
 
-	// Ð´»ØÎÄ¼þ
+	// Ð´ï¿½ï¿½ï¿½Ä¼ï¿½
 	std::ofstream outFile(filename);
 	outFile << content;
 	outFile.close();

@@ -44,27 +44,24 @@ void configuration_read(std::string configure,Fd::Context& c) {
 	tmp = configuration["ENCODE_FILE_PATH"];
 	Fd::FileConfig::ENCODE = true;
 	Fd::FileConfig::ENCODE_FILE_PATH = tmp;
-	tmp = configuration["CONF"];
-	CONF_PRE conf = CONF_PRE::N9;
-	if (tmp.size() >= 2 && tmp[0] == '9') {
-		if (tmp[1] == '5')conf = CONF_PRE::N5;
-		if (tmp[1] == '0')conf = CONF_PRE::N0;
-		if (tmp[1] == '9') {
-			if (tmp.size() > 2)conf = CONF_PRE::N99;
-			else conf = CONF_PRE::N9;
+	auto parse_conf = [](const std::string& s) {
+		CONF_PRE conf = CONF_PRE::N9;
+		if (s == "NB" || s == "nb" || s == "Nb" || s == "nB")return CONF_PRE::NB;
+		if (s.size() >= 2 && s[0] == '9') {
+			if (s[1] == '5')conf = CONF_PRE::N5;
+			if (s[1] == '0')conf = CONF_PRE::N0;
+			if (s[1] == '9') {
+				if (s.size() > 2)conf = CONF_PRE::N99;
+				else conf = CONF_PRE::N9;
+			}
 		}
-	}
+		return conf;
+	};
+	tmp = configuration["CONF"];
+	CONF_PRE conf = parse_conf(tmp);
 	Fd::InductorConfig::SIGNIFICANCE = uint32_t(conf);
 	tmp = configuration["SAFTEY_NET"];
-	CONF_PRE saftey_net_param = CONF_PRE::N9;
-	if (tmp.size() >= 2 && tmp[0] == '9') {
-		if (tmp[1] == '5')saftey_net_param = CONF_PRE::N5;
-		if (tmp[1] == '0')saftey_net_param = CONF_PRE::N0;
-		if (tmp[1] == '9') {
-			if (tmp.size() > 2)saftey_net_param = CONF_PRE::N99;
-			else saftey_net_param = CONF_PRE::N9;
-		}
-	}
+	CONF_PRE saftey_net_param = parse_conf(tmp);
 	Fd::InductorConfig::SAFTEYNET_BOUND = uint32_t(saftey_net_param);
 	Fd::InductorConfig::THRESHOLD = configuration["THRESHOLD"];
 	c.err_bound_ = Fd::InductorConfig::THRESHOLD;

@@ -3,6 +3,13 @@
 #include "FuncOnPreProcessor.h"
 #include <execution>
 #include <shared_mutex>
+enum class CONF {
+	N,
+	NF,
+	NN,
+	NNN,
+	NNNN,
+};
 enum class CONF_PRE {
 	SE0,SE5,
 	E0,E5,
@@ -44,7 +51,23 @@ static constexpr double one_sided_Z(CONF_PRE c) {
 	case CONF_PRE::N999:
 		z = 3.719; break;
 	case CONF_PRE::NB:
-		z = 4; break;
+		z = 7; break;  // α≈1.3e-12，5位小数下已是精确
+	}
+	return z;
+}
+static constexpr double one_sided_Z(CONF c) {
+	double z = 0;
+	switch (c) {
+	case CONF::N:
+		z = 1.645; break;
+	case CONF::NF:
+		z = 1.96; break;
+	case CONF::NN:
+		z = 2.576; break;
+	case CONF::NNN:
+		z = 3.09; break;
+	case CONF::NNNN:
+		z = 3.719; break;
 	}
 	return z;
 }
@@ -146,6 +169,13 @@ uint64_t sign_sample_size(double p0,double cc,CONF_PRE c) {
 	if (rel > UINT64_MAX_D)return UINT64_MAX;
 	return rel;
 }
+uint64_t sign_sample_size(double p0,double cc,CONF c) {
+	double z = one_sided_Z(c);
+	constexpr double UINT64_MAX_D = UINT64_MAX;
+	double rel = (p0 * (1 - p0) * z * z) / (cc * cc);
+	if (rel > UINT64_MAX_D)return UINT64_MAX;
+	return rel;
+}
 //Yʶ����
 double unknown_peak_bound(uint64_t sample_size, double bound, CONF_PRE c) {
 	return bound - 1 + std::exp(std::log(one_sided_alpha_of_Z(c)) / sample_size);
@@ -174,8 +204,7 @@ public:
 		}
 	}
 	bool should_caculate(uint32_t sub_node_size,uint32_t pli_repeated_size,Fd::PreProcessor::PreProcessrel& prel) {
-		static std::random_device rd;
-		static std::mt19937 rng{rd()};
+		static std::mt19937 rng{static_cast<unsigned int>(Fd::SamplerConfig::SEED)};
 		double p = (double)(pli_repeated_size + 1) / (prel.rec_size + 1);
 		std::bernoulli_distribution coin(p);
 		return coin(rng) && sub_node_size > 10 && pli_repeated_size > 1e1;
@@ -481,8 +510,7 @@ public:
 			});
 		Fd::bs nextX = container.front();
 		Fd::PliClass* rel_pli = bs2pli.at(nextX);
-		std::mt19937 rng{ std::random_device{}() };
-		//std::mt19937 rng{1534};
+		std::mt19937 rng{static_cast<unsigned int>(Fd::SamplerConfig::SEED + 1)};
 
 		std::bernoulli_distribution coin;
 		bool in_cache = true;
@@ -704,8 +732,8 @@ struct SimpleHitFind {
 		find_cov_inner(0,Fd::bs().set());
 	}
 	void init(uint32_t attri_size_) {
-		uncov.resize(attri_size_);
-		critical.resize(attri_size_);
+		uncov.resize(attri_size_ + 1);
+		critical.resize(attri_size_ + 1);
 		for (auto& crit : critical) {
 			crit.resize(attri_size_);
 		}

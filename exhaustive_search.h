@@ -21,7 +21,7 @@ caculate_dif jaccard_dis(
 	std::vector<Fd::bs>& s2,
 	double bound) {
 	uint64_t s1_size = s1.size(), s2_size = s2.size(); caculate_dif rel{ 0,0,0,0 };
-	//ÌÞ³ýÍêÈ«Ò»ÖÂµÄÖµ
+	//ï¿½Þ³ï¿½ï¿½ï¿½È«Ò»ï¿½Âµï¿½Öµ
 	{
 		std::vector<Fd::bs> dst_vec;
 		std::unordered_set<Fd::bs> ss;
@@ -39,7 +39,7 @@ caculate_dif jaccard_dis(
 		s2 = std::move(dst_vec);
 		s1 = std::vector<Fd::bs>(ss.begin(), ss.end());
 	}
-	//¼ÆËãjaccard_dis
+	//ï¿½ï¿½ï¿½ï¿½jaccard_dis
 	{
 		for (auto& s : s1) {
 			bool has_check = false;
@@ -127,8 +127,8 @@ public:
 	HyperAFD(Fd::Context*c_): c(c_),ProcessorAbstract("",c), Rsampler(c) {
 		candidates.resize(c->attri_size_ + 2);
 		err = std::vector<std::vector<double>>(c->attri_size_ + 3, std::vector<double>(c->attri_size_ + 1, 0));
-		double min_bound = c->err_bound_;
-		sample_size_bound = sign_sample_size(min_bound, min_bound * 0.001, CONF_PRE::N9);
+		double min_bound = std::min(c->err_bound_, c->sup_bound_);
+		sample_size_bound = sign_sample_size(min_bound, min_bound * 0.001, CONF::NF);
 		toValidYind.resize(c->attri_size_ + 2);
 		search_over_bits.resize(c->attri_size_ + 2);
 		rel.maximal_afd_and_auc.resize(c->attri_size_ + 1);
@@ -159,8 +159,8 @@ public:
 			cur_candi.generate_next_candi_and_clip(next.first, next_candi, next_err);
 			bool notsign = false; bool signbig = false;
 			auto sign_rel = sign_bound.get_if_sign(next_err);
-			if (sign_rel == SignBound::SIGN_BIG)signbig = true;//ÏÔÖø´óÓÚ
-			if (sign_rel != SignBound::SIGN_BIG && sign_rel != SignBound::SIGN_SMALL) {//½øÈë·ÇÈ·½ç
+			if (sign_rel == SignBound::SIGN_BIG)signbig = true;//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+			if (sign_rel != SignBound::SIGN_BIG && sign_rel != SignBound::SIGN_SMALL) {//ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½
 				notsign = true;
 			}
 			if (notsign) {
@@ -197,8 +197,8 @@ public:
 		uint32_t cur_nid
 	) {
 		/*
-		* Èç¹ûÎÒÃÇËùÓÐÉÏÃæµÄ¶¼ÊÇÏÔÖøÐ¡ÓÚ£¬²¢ÇÒµ±Ç°½âÊÇÏÔÖø´óÓÚ
-		* ÄÇÃ´ÎÒÃÇµÄmaximalËÑË÷Íê±Ï£¬ÐèÒªÑéÖ¤µÄ¾ÍÊÇ½´
+		* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½Ú£ï¿½ï¿½ï¿½ï¿½Òµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+		* ï¿½ï¿½Ã´ï¿½ï¿½ï¿½Çµï¿½maximalï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï£ï¿½ï¿½ï¿½Òªï¿½ï¿½Ö¤ï¿½Ä¾ï¿½ï¿½Ç½ï¿½
 		*/
 		if (toValidY.none())
 			return;
@@ -231,8 +231,8 @@ public:
 			Fd::bs notsign,validY;
 			for (auto& ind : cur_Yind) {
 				auto sign_rel = sign_bound.get_if_sign(next_err[ind]);
-				if (sign_rel == SignBound::SIGN_BIG)validY.set(ind);//ÏÔÖø´óÓÚ
-				if (sign_rel != SignBound::SIGN_BIG && sign_rel != SignBound::SIGN_SMALL) {//½øÈë·ÇÈ·½ç
+				if (sign_rel == SignBound::SIGN_BIG)validY.set(ind);//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+				if (sign_rel != SignBound::SIGN_BIG && sign_rel != SignBound::SIGN_SMALL) {//ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½
 					//not_sign_val.push_back(next_err[ind]);
 					notsign.set(ind);
 				}
@@ -290,9 +290,12 @@ public:
 			break;
 		}
 		case RANDOM: {
-			double min_bound = c->err_bound_;
+			double min_bound = std::min(c->err_bound_, c->sup_bound_);
 			//sample_size = sign_sample_size(min_bound, min_bound * 0.001, CONF::NF);
-			sample_size = Rsampler.__sample(prel, sample_size, true);
+			{
+				const uint64_t budget = sample_size > 4000000000ull ? sample_size : 4000000000ull;
+				sample_size = Rsampler.__sample(prel, (uint32_t)budget, true);
+			}
 			bitskvs = std::move(Rsampler.rel.bitskvs);
 			break;
 		}
@@ -317,7 +320,7 @@ public:
 		if (rhs[rhs_i]) {
 			rhs_err[rhs_i] = (double)lhs_pli->get_max_agr_size() / c->get_tot_agr_size();
 		}
-		//µ±Ð¡ÓÚpeak_errÊ±£¬Ö±½ÓÏû³ý
+		//ï¿½ï¿½Ð¡ï¿½ï¿½peak_errÊ±ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!toValid_rhss.empty() && (double)lhs_pli->get_max_agr_size() / c->get_tot_agr_size() >= unknown_peak_bound(truly_sample_size, c->err_bound_, ubound)) {
 			for (auto& rhs_i : toValid_rhss) {
 				rhs_err[rhs_i] = 0;
@@ -387,7 +390,7 @@ public:
 					bits.reset(i);
 				}
 			}
-		if (!enter)rel.push_back(bits);//²»ÐèÒª¹Ø×¢ÊÇ·ñÊµ¼ÊÉÏÊÇÒ»¸ö×î´óµÄ£¬Ö»ÒªÊÇÕâ¸öpeakÏÂ×î´óµÄ¾ÍÐÐ£¬×îºó»áÏ÷¼õµÄ
+		if (!enter)rel.push_back(bits);//ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½×¢ï¿½Ç·ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½Ö»Òªï¿½ï¿½ï¿½ï¿½ï¿½peakï¿½ï¿½ï¿½ï¿½ï¿½Ä¾ï¿½ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	}
 	void extendAFDs(
 		std::vector<Fd::bs>& validated_peak,
@@ -497,7 +500,7 @@ public:
 				
 				auto rhs_err = validate_rhs_parallel(prel, b_pli, rhs);
 				if (rhs_i != c->attri_size_ && rhs_err[rhs_i] > c->err_bound_) {
-					safety_net_inner(b, up & ~b, prel, b_pli, rhs_i, new_peak);//´Ë´¦new_peakÖÁÉÙ°üº¬b	
+					safety_net_inner(b, up & ~b, prel, b_pli, rhs_i, new_peak);//ï¿½Ë´ï¿½new_peakï¿½ï¿½ï¿½Ù°ï¿½ï¿½ï¿½b	
 					extendAFDs(new_peak, finder, to_check_bits, to_check_bits_transbits, up);
 				}
 			}
@@ -548,7 +551,7 @@ public:
 			if (cur_node.rhs.none())continue;
 			Fd::PliClass* base_pli = nullptr;
 			if (sub_pli[i].second == nullptr)
-				base_pli = getPli(prel, cur_node.lhs);//²âÊÔÂýÁË¶àÉÙ
+				base_pli = getPli(prel, cur_node.lhs);//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¶ï¿½ï¿½ï¿½
 				//base_pli = mgr.get_or_create(cur_node.lhs);
 			else {
 				Fd::bs cur_bs = sub_pli[i].first;
@@ -582,7 +585,7 @@ public:
 					}
 				}
 			}
-			//È¥³ýËùÓÐ¸¸¼¯rhs
+			//È¥ï¿½ï¿½ï¿½ï¿½ï¿½Ð¸ï¿½ï¿½ï¿½rhs
 			cur_node.rhs &= ~to_eliminate_bits;//for unknown check
 			for (uint32_t j = i + 1; j < to_check_fds.size(); ++j) {
 				if ((cur_node.lhs & to_check_fds[j].lhs) == cur_node.lhs) {

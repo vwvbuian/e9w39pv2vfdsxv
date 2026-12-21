@@ -158,6 +158,7 @@ namespace FdCommon {
 			return ((uint64_t)rec_size_ * rec_size_ - rec_size_) / 2;
 		}
 		double err_bound_;
+		double sup_bound_ = 0.005;
 		Plugin* plugin_;
 		uint32_t attri_size_;
 		uint32_t rec_size_;

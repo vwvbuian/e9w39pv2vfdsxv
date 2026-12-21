@@ -1,0 +1,8 @@
+# Local data / configs / ground truth (not tracked)
+Data/
+configs/
+GT/
+Data.zip
+*.obj
+*.exe
+*.pdb

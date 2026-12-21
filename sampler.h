@@ -17,7 +17,7 @@ namespace Fd {
 		//virtual void sample(PreProcessor::PreProcessrel& prel) = 0;
 		Fd::bs match_inline(PreProcessor::PreProcessrel& rel, uint32_t rid1, uint32_t rid2, bool getdiff) {
 			bs bit = 0;
-			//不同为0，同为1
+			//锟斤拷同为0锟斤拷同为1
 			if (getdiff) {
 				for (uint32_t i = 0; i < rel.attri_size; ++i) {
 					if (rel.get_rec(rid1, i) != rel.get_rec(rid2, i)) {
@@ -61,8 +61,7 @@ namespace Fd {
 		uint64_t __sample(PreProcessor::PreProcessrel& prel, uint32_t sample_size, bool limit_agrs) {
 			rel.bitskvs.reserve(5000);
 			uint64_t cnt = 0;
-			std::random_device rd;
-			std::mt19937 gen(rd());
+			std::mt19937 gen(Fd::SamplerConfig::SEED);// fixed seed
 			std::uniform_int_distribution<uint32_t> dis(0, prel.rec_size - 1);
 			for (uint32_t i = 0; i < sample_size; ++i) {
 				uint32_t a = dis(gen);
@@ -72,15 +71,16 @@ namespace Fd {
 				auto mrel = match_inline(prel, a, b, context_->issuperGraph_);
 				rel.bitskvs[mrel]++;
 				//small dataset detect
-				if (limit_agrs && cnt >= 2e6 && (double)cnt / rel.bitskvs.size() > 50) {
+				if (limit_agrs && Fd::SamplerConfig::FIXED_SAMPLE == 0 && cnt >= 2e6 && (double)cnt / rel.bitskvs.size() > 50) {
 					std::cout << "break for small";
 					break;
 				}
 				//big dataset detect
-				if (limit_agrs && rel.bitskvs.size() > 4e5) {
+				if (limit_agrs && Fd::SamplerConfig::FIXED_SAMPLE == 0 && rel.bitskvs.size() > Fd::SamplerConfig::maximum_sample_size) {
 					std::cout << "break for big";
 					break;
 				}
+				if (Fd::SamplerConfig::FIXED_SAMPLE != 0 && cnt == Fd::SamplerConfig::FIXED_SAMPLE)break;
 			}
 			return cnt;
 		}

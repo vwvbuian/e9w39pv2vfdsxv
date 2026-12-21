@@ -12,29 +12,23 @@
     "SPLIT": ",",
     "HAS_HEAD": "FALSE",
     "BRACKET": "\"",
-
-
     "CONF": "999",
     "SAFTEY_NET": "99",
-    
-    
-    "SOTA_OUTFILE_PATH":"./tmp_.txt",
-    "HYPERAFD_OUTFILE_PATH":"./diabetic_30c_hyperafd.json",
-
+    "SOTA_OUTFILE_PATH": "./tmp_.txt",
+    "HYPERAFD_OUTFILE_PATH": "./diabetic_30c_hyperafd.json",
     "THRESHOLD": 0.01,
     "_COMMENTS": {
-        "CONF":"only support [90,95,99,999], means 0.9,0.95,0.99,0.999",
-        "SAFTEY_NET": "only support [90,95,99,999], means 0.9,0.95,0.99,0.999",
+        "CONF": "only support [90,95,99,999,NB], means 0.9,0.95,0.99,0.999; NB = exact/ground-truth mode",
+        "SAFTEY_NET": "only support [90,95,99,999,NB], means 0.9,0.95,0.99,0.999; NB = exact/ground-truth mode, but in practically every case, 0.99 is very enough",
         "FILE_NAME": "data file path",
         "NULL_EQ_NULL": "if null equal null",
         "WHICH_IS_NULL": "which string is null",
         "ENCODE_FILE_PATH": "encoded a pure number csv file(no null in it), which can generate same results as origin file. encode file output path",
         "SPLIT": "which char is spliter",
         "BRACKET": "which char is bracket",
-        "HAS_HEAD": "if has header in file",
+        "HAS_HEAD": "if has header in file, need to be remove header, otherwise the number of tuples is not correct",
         "THRESHOLD": "error threshold, alpha",
-
         "SOTA_OUTFILE_PATH": "sota output result, used in calculate accuracy",
-        "HYPERAFD_OUTFILE_PATH":"json output result, used in calculate accuracy"
+        "HYPERAFD_OUTFILE_PATH": "json output result, used in calculate accuracy"
     }
 }

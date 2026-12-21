@@ -19,6 +19,8 @@ namespace FdCommon {
 		static std::string SAMPLER = "";
 		static double SAMPLE_EFFI = 0.001f;
 		static uint64_t maximum_sample_size = 4e5;
+		static uint64_t FIXED_SAMPLE = 0;
+		static uint64_t SEED = 42;// fixed random seed for reproducibility
 	}
 	namespace InductorConfig {
 		const std::string name = "InductorConfig";
