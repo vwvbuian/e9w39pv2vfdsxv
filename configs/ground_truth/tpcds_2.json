@@ -1,0 +1,21 @@
+{
+    "FILE_NAME": "./Data/tpcds_2.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_tpcds_2.csv",
+    "SPLIT": ",",
+    "HAS_HEAD": "TRUE",
+    "BRACKET": "\"",
+    "CONF": "NB",
+    "REFINER": "NB",
+    "SOTA_OUTFILE_PATH": "./tpcds_2_pyro.txt",
+    "HYPERAFD_OUTFILE_PATH": "./tpcds_2_gt_hyperafd.json",
+    "THRESHOLD": 0.01,
+    "DUMP_MAXIMAL_NON_AFD": "TRUE"
+}

@@ -123,7 +123,7 @@ public:
 	std::vector<std::pair<Fd::bs, double>>ratio_bitskvs;
 	AfdValidateRel rel;
 
-	CONF_PRE ubound = CONF_PRE(FdCommon::InductorConfig::SAFTEYNET_BOUND);
+	CONF_PRE ubound = CONF_PRE(FdCommon::InductorConfig::REFINER_BOUND);
 	HyperAFD(Fd::Context*c_): c(c_),ProcessorAbstract("",c), Rsampler(c) {
 		candidates.resize(c->attri_size_ + 2);
 		err = std::vector<std::vector<double>>(c->attri_size_ + 3, std::vector<double>(c->attri_size_ + 1, 0));
@@ -601,8 +601,10 @@ public:
 		auto en = std::chrono::high_resolution_clock::now();
 		timecnter_[get_name() + " | " + "rejection_auditor:"] = std::chrono::duration<double>(en - be).count();
 		be = std::chrono::high_resolution_clock::now();
-		for (uint32_t rhs_i = 0; rhs_i < c->attri_size_; ++rhs_i) {
-			safety_net_task(unknown_peak[rhs_i],prel,mgr,rhs_i);
+		if (FdCommon::InductorConfig::REFINER_ENABLED) {
+			for (uint32_t rhs_i = 0; rhs_i < c->attri_size_; ++rhs_i) {
+				safety_net_task(unknown_peak[rhs_i],prel,mgr,rhs_i);
+			}
 		}
 		en = std::chrono::high_resolution_clock::now();
 		timecnter_[get_name() + " | " + "non-afd refiner:"] = std::chrono::duration<double>(en - be).count();

@@ -1,0 +1,20 @@
+{
+    "FILE_NAME": "./Data/STRUCT_SHEET_RANGE.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_STRUCT_SHEET_RANGE.csv",
+    "SPLIT": ";",
+    "HAS_HEAD": "FALSE",
+    "BRACKET": "\"",
+    "CONF": "999",
+    "REFINER": "99",
+    "SOTA_OUTFILE_PATH": "./STRUCT_SHEET_RANGE_pyro.txt",
+    "HYPERAFD_OUTFILE_PATH": "./STRUCT_SHEET_RANGE_hyperafd.json",
+    "THRESHOLD": 0.01
+}

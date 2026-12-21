@@ -1,0 +1,20 @@
+{
+    "FILE_NAME": "./Data/store_sales.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_store_sales.csv",
+    "SPLIT": ",",
+    "HAS_HEAD": "TRUE",
+    "BRACKET": " ",
+    "CONF": "999",
+    "REFINER": "99",
+    "SOTA_OUTFILE_PATH": "./store_sales_pyro.txt",
+    "HYPERAFD_OUTFILE_PATH": "./store_sales_hyperafd.json",
+    "THRESHOLD": 0.01
+}

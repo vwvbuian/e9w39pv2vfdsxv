@@ -71,6 +71,42 @@ namespace Fd {
 		PreProcessrel& getrel() {
 			return rel;
 		}
+		// Restrict the relation to the first max_cols attributes and/or the first
+		// max_rows records (0/all = no limit). Used by the scalability experiments
+		// (Fig. 9) to take prefixes of a dataset without rewriting CSV files.
+		void truncate_rel(uint32_t max_cols, uint32_t max_rows) {
+			if (max_cols > 0 && max_cols < rel.attri_size) {
+				rel.attri_size = max_cols;
+				rel.plis.resize(max_cols);
+				rel.max_ids.resize(max_cols);
+			}
+			if (max_rows > 0 && max_rows < rel.rec_size) {
+				for (uint32_t k = 0; k < rel.attri_size; ++k) {
+					auto& pli = rel.plis[k];
+					std::vector<uint32_t> new_origin;
+					std::vector<std::pair<uint32_t, uint32_t>> new_scopes;
+					new_origin.reserve(pli.origin_vec_.size());
+					for (auto& sc : pli.scopes_) {
+						uint32_t begin = (uint32_t)new_origin.size();
+						for (uint32_t p = sc.first; p < sc.second; ++p) {
+							uint32_t rec = pli.origin_vec_[p];
+							if (rec < max_rows) new_origin.push_back(rec);
+						}
+						if ((uint32_t)new_origin.size() > begin)
+							new_scopes.push_back({ begin, (uint32_t)new_origin.size() });
+					}
+					pli.origin_vec_.swap(new_origin);
+					pli.scopes_.swap(new_scopes);
+					uint32_t max_cnt = 0;
+					for (auto& sc : pli.scopes_) max_cnt = std::max(max_cnt, sc.second - sc.first);
+					pli.max_cnt_ = max_cnt;
+				}
+				rel.rec_size = max_rows;
+				context_->rec_size_ = max_rows;
+			}
+			context_->attri_size_ = rel.attri_size;
+			context_->rec_size_ = rel.rec_size;
+		}
 		void preprocess_faster(std::string file_name, bool has_head, char split = ',', char bracket = '"', char trans = ' ') {
 			std::vector<char> file_buffer(1024 * 1024);
 			std::ifstream ifs;

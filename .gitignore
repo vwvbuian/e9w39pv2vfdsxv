@@ -1,8 +1,20 @@
-# Local data / configs / ground truth (not tracked)
+# Large datasets and archives are distributed separately (Data.zip is sent to reviewers separately)
 Data/
-configs/
-GT/
 Data.zip
+# Build artefacts
 *.obj
 *.exe
 *.pdb
+
+__pycache__/
+*.pyc
+# Word documents are delivered locally to the reviewers, not committed to the public repo
+*.docx
+~$*
+# Local files not part of the public repository
+/TODO_RESPONSES.md
+/results/
+/GT/
+/Discovering_All_Approximate_Functional_Dependencies_Efficiently.pdf
+Data_GT_and_config.zip
+data_gt_config.zip

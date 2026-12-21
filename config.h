@@ -26,8 +26,10 @@ namespace FdCommon {
 		const std::string name = "InductorConfig";
 		static std::string INDUCTOR = "";
 		static uint32_t SIGNIFICANCE = 13;//13 N9 //16 NB
-		static uint32_t SAFTEYNET_BOUND = 13;//,N0//13,N9
+		static uint32_t REFINER_BOUND = 13;//,N0//13,N9
 		static double THRESHOLD = 0.01;
+		static bool REFINER_ENABLED = true;
+		static bool DUMP_MAXIMAL_NON_AFD = false;
 	}
 	namespace PluginConfig {
 		const std::string name = "PluginConfig";
@@ -47,5 +49,8 @@ namespace FdCommon {
 		static char SPLIT = ',';
 		static char BRACKET = ' ';
 		static char TRANS = ' ';
+		static uint32_t MAX_COLS = 0;
+		static uint32_t MAX_ROWS = 0;
+		static std::string COLUMN_NAMES_FILE = "";
 	}
 }

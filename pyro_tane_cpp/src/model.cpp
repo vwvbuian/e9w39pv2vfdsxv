@@ -345,7 +345,7 @@ ColumnLayoutRelationData ColumnLayoutRelationData::loadCsv(const std::string& pa
 
     auto schema = std::make_unique<RelationSchema>(basenameNoExtension(path), isNullEqualNull);
     for (int idx = 0; idx < numColumns; ++idx) {
-        schema->appendColumn(header[idx] ? *header[idx] : ("column_" + std::to_string(idx)));
+        schema->appendColumn(header[idx] ? *header[idx] : ("column" + std::to_string(idx + 1)));
     }
 
     std::vector<ColumnData> columnData;

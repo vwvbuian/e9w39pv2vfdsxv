@@ -1,0 +1,21 @@
+{
+    "FILE_NAME": "./Data/diabetic_30c.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_diabetic_30c.csv",
+    "SPLIT": ",",
+    "HAS_HEAD": "FALSE",
+    "BRACKET": " ",
+    "CONF": "NB",
+    "REFINER": "NB",
+    "SOTA_OUTFILE_PATH": "./diabetic_30c_pyro.txt",
+    "HYPERAFD_OUTFILE_PATH": "./diabetic_30c_gt_hyperafd.json",
+    "THRESHOLD": 0.01,
+    "DUMP_MAXIMAL_NON_AFD": "TRUE"
+}

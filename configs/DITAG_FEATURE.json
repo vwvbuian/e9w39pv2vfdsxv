@@ -1,0 +1,20 @@
+{
+    "FILE_NAME": "./Data/DITAG_FEATURE.csv",
+    "NULL_EQ_NULL": "false",
+    "WHICH_IS_NULL": [
+        "?",
+        "",
+        "N/A",
+        "Unknown",
+        "None"
+    ],
+    "ENCODE_FILE_PATH": "./encode_DITAG_FEATURE.csv",
+    "SPLIT": ";",
+    "HAS_HEAD": "FALSE",
+    "BRACKET": "\"",
+    "CONF": "999",
+    "REFINER": "99",
+    "SOTA_OUTFILE_PATH": "./DITAG_FEATURE_pyro.txt",
+    "HYPERAFD_OUTFILE_PATH": "./DITAG_FEATURE_hyperafd.json",
+    "THRESHOLD": 0.01
+}
