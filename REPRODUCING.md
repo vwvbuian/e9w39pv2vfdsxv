@@ -175,9 +175,11 @@ the numeric β strings above, the historical shorthands (`"90"`, `"95"`,
 `"99"`, `"999"`), and `"NB"`.
 
 Fig. 6 γ-values are `REFINER = "99"` (γ = 0.99, level N9), `"90"` (γ = 0.9,
-N0) and `"80"` (γ = 0.8, E0). The no-refiner ablation is enabled by
-`"REFINER": "OFF"`, which skips the Non-AFD
-Refiner stage (`FdCommon::InductorConfig::REFINER_ENABLED`).
+N0) and `"80"` (γ = 0.8, E0). In Fig. 6 the
+Z-test (`CONF`) is fixed at `"NB"` (β = 10⁻¹², z ≈ 7), i.e. every candidate is
+(near-)exactly verified; only the refiner trigger threshold γ is varied, so the
+missing maximal non-AFDs measure the refiner's recall in isolation, excluding
+Z-test interference.
 
 Run:
 
@@ -329,7 +331,7 @@ algorithm on the published configs. Plotting scripts are under
 | Table 3 (runtime, incompleteness) | `scripts/run_table3.py` | α = 0.01, β = 0.001, γ = 0.99; average of 5 runs (vary `SEED`); wall-clock from process start to end. |
 | Fig. 4 (sample size) | `scripts/run_fig4_sample_size.py` | tpcds_1–tpcds_3; `FIXED_SAMPLE` ∈ {10⁵, 10⁶, 2·10⁶, 4·10⁶, 8·10⁶, 1.6·10⁷}; reports runtime and number of exact validations (`to_calculate`). |
 | Fig. 5 (β) | `scripts/run_fig5_beta.py` | tpcds_3; β ∈ {0.2, 0.15, 0.1, 0.05, 0.01, 0.001, 0.0001, 10⁻¹²}; see Section 5 mapping. |
-| Fig. 6 (γ, refiner ablation) | `scripts/run_fig6_gamma.py` | diabetic_30c; sample sizes 10³–10⁶; γ ∈ {0.99, 0.9, 0.8} and no-refiner (`REFINER=OFF`); missing maximal non-AFDs are measured against the dual-NB ground-truth maximal non-AFD set (`scripts/compare_non_afd.py`), not by exact-checking every candidate. |
+| Fig. 6 (γ, refiner threshold) | `scripts/run_fig6_gamma.py` | diabetic_30c; sample sizes 10³–10⁶; Z-test (`CONF`) fixed at NB (β = 10⁻¹², near-exact verification of every candidate); γ ∈ {0.99, 0.9, 0.8}; missing maximal non-AFDs (the refiner's recall gap) are measured against the dual-NB ground-truth maximal non-AFD set (`scripts/compare_non_afd.py`), excluding Z-test interference. |
 | Fig. 7 (α) | `scripts/run_fig7_alpha.py` | diabetic_30c; α ∈ {0.001, 0.003, 0.005, 0.01, 0.03, 0.05, 0.1}; Hyper-AFD and Pyro. |
 | Fig. 8 (runtime breakdown) | `scripts/run_fig8_runtime_breakdown.py` | from `<name>_stati_*.txt`; components: Hypergraph Sampler, Rejection Auditor, Non-AFD Refiner, Logical Inductor (`hitting_sets`). |
 | Fig. 9 (scalability) | `scripts/run_fig9_scalability.py` | Columns: ncvoter_statewide 20–65; tpcds_3 20–95 + 97 (the 100-column point is capped at 97). Rows: 10–100% at fixed 50 columns (ncvoter_statewide) and 80 columns (tpcds_3). 2000 s timeout, 32 GB limit. |
