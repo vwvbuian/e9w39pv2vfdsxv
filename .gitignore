@@ -18,3 +18,6 @@ __pycache__/
 /Discovering_All_Approximate_Functional_Dependencies_Efficiently.pdf
 Data_GT_and_config.zip
 data_gt_config.zip
+
+# Legacy internal run scripts (superseded by scripts/run_*.py)
+/scripts/as_run/
