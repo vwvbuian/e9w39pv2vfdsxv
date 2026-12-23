@@ -556,7 +556,7 @@ public:
 			else {
 				Fd::bs cur_bs = sub_pli[i].first;
 				base_pli = Fd::PointMulti()(sub_pli[i].second, cur_node.lhs & ~cur_bs, prel, true);
-				mgr.cache_pli(cur_bs, base_pli);
+				mgr.cache_pli(cur_node.lhs, base_pli);
 			}
 			Fd::bs validrhs_bits;
 			//validate_rhs(prel, base_pli, cur_node.rhs);
