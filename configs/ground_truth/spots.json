@@ -11,7 +11,7 @@
     "ENCODE_FILE_PATH": "./encode_spots.csv",
     "SPLIT": ",",
     "HAS_HEAD": "TRUE",
-    "BRACKET": "\"",
+    "BRACKET": " ",
     "CONF": "NB",
     "REFINER": "NB",
     "SOTA_OUTFILE_PATH": "./spots_pyro.txt",
